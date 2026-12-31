@@ -1,0 +1,28 @@
+services:
+  api:
+    build: .
+    image: hallucination-detector
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DB_PATH: /data/checks.db
+      ARTIFACTS_DIR: /app/artifacts
+    volumes:
+      - ./db:/data
+      - ./artifacts:/app/artifacts:ro
+      - hf-cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      retries: 60
+  ui:
+    image: hallucination-detector
+    command: ["python", "-m", "app.ui"]
+    ports: ["127.0.0.1:7860:7860"]
+    environment:
+      API_URL: http://api:8000
+      UI_HOST: 0.0.0.0
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  hf-cache:

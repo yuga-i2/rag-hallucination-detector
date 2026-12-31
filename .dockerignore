@@ -1,0 +1,6 @@
+data
+artifacts*
+reports*
+db
+.venv
+**/__pycache__
